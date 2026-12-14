@@ -1,5 +1,5 @@
 import './style.css'
-// Himanshu Jain® — 1:1 Mobius Motion System
+// Himanshu Jain — 1:1 Mobius Motion System
 // GSAP + Lenis + ScrollTrigger
 import Lenis from 'lenis'
 import { gsap } from 'gsap'
@@ -725,21 +725,21 @@ if (caseSection && caseSlides.length > 0) {
 const testimonialsData = [
   {
     idx: '/1',
-    img: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=600&height=750&auto=format&fit=crop',
+    img: '/usergen.png',
     quote: '“Himanshu has been running our Meta and Google ads for close to a year now and it’s been a genuinely smooth partnership. He understands our brand, is proactive with ideas, and always works towards real numbers, not just reach. Our ROAS has stayed consistent even as we scaled spend.”',
     name: 'Sneha Agarwal',
     role: 'Marketing Head, FMCG Brand'
   },
   {
     idx: '/2',
-    img: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=600&height=750&auto=format&fit=crop',
+    img: '/usergen.png',
     quote: '“What stood out is how clearly he explains everything. Every week we know exactly what’s working and what’s next, no confusing reports, no jargon. Within a few months he brought our cost per lead down significantly and the lead quality went up. Honestly one of the easiest people to work with.”',
     name: 'Chirag',
     role: 'Co-founder, Real Estate Company'
   },
   {
     idx: '/3',
-    img: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?q=80&w=600&height=750&auto=format&fit=crop',
+    img: '/usergen.png',
     quote: '“Our appointment bookings have gone up steadily since Himanshu took over our ads. The enquiries are serious patients now, not random clicks. He’s responsive, honest about what’s realistic, and genuinely invested in our growth. Very happy with the results.”',
     name: 'Nick',
     role: 'Doctor, Clinic'
@@ -759,22 +759,27 @@ function renderTestimonial(index) {
   const data = testimonialsData[index]
   if (!data || !refQuote) return
 
+  const imageChanged = refImg && refImg.getAttribute('src') !== data.img
+  const animTargets = imageChanged
+    ? [refImg, refIdx, refQuote, refName, refRole]
+    : [refIdx, refQuote, refName, refRole]
+
   // Transition out
-  gsap.to([refImg, refIdx, refQuote, refName, refRole], {
+  gsap.to(animTargets, {
     opacity: 0,
     y: 12,
     duration: 0.25,
     ease: 'power2.in',
     onComplete: () => {
       // Update DOM
-      if (refImg) refImg.src = data.img
+      if (refImg && imageChanged) refImg.src = data.img
       if (refIdx) refIdx.textContent = data.idx
       if (refQuote) refQuote.textContent = data.quote
       if (refName) refName.textContent = data.name
       if (refRole) refRole.textContent = data.role
 
       // Transition in
-      gsap.to([refImg, refIdx, refQuote, refName, refRole], {
+      gsap.to(animTargets, {
         opacity: 1,
         y: 0,
         duration: 0.45,
@@ -818,6 +823,67 @@ if (prevBtn && nextBtn) {
     currentSlide = (currentSlide + 1) % testimonialsData.length
     renderTestimonial(currentSlide)
     startAutoSlide()
+  })
+}
+
+// ——— 11. SMOOTH ANCHOR LINKS, CARD FAN REDIRECT, VIDEO TOGGLE & LEAD FORM ———
+document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+  anchor.addEventListener('click', (e) => {
+    const targetId = anchor.getAttribute('href')
+    if (!targetId) return
+    if (targetId === '#' || targetId === '#hero') {
+      e.preventDefault()
+      lenis.scrollTo(0, { duration: 1.2 })
+      return
+    }
+    const targetEl = document.querySelector(targetId)
+    if (targetEl) {
+      e.preventDefault()
+      lenis.scrollTo(targetEl, { offset: -64, duration: 1.2 })
+    }
+  })
+})
+
+const cardFanContainer = document.querySelector('.card-fan-container')
+if (cardFanContainer) {
+  cardFanContainer.addEventListener('click', (e) => {
+    if (e.target.closest('a')) return
+    const workSection = document.getElementById('case-studies')
+    if (workSection) {
+      lenis.scrollTo(workSection, { offset: -64, duration: 1.2 })
+    }
+  })
+}
+
+const showcaseVideo = document.getElementById('showcase-video')
+const tickerPlayBtn = document.getElementById('ticker-play-btn')
+const tickerVideoBox = document.querySelector('.ticker-video-box')
+if (showcaseVideo && tickerPlayBtn && tickerVideoBox) {
+  tickerPlayBtn.addEventListener('click', () => {
+    if (showcaseVideo.paused) {
+      showcaseVideo.play()
+      tickerVideoBox.classList.remove('is-paused')
+      tickerPlayBtn.setAttribute('aria-label', 'Pause video')
+      tickerPlayBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1"></rect><rect x="14" y="4" width="4" height="16" rx="1"></rect></svg>'
+    } else {
+      showcaseVideo.pause()
+      tickerVideoBox.classList.add('is-paused')
+      tickerPlayBtn.setAttribute('aria-label', 'Play video')
+      tickerPlayBtn.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><polygon points="6,3 20,12 6,21"></polygon></svg>'
+    }
+  })
+}
+
+const contactForm = document.getElementById('contact-form')
+const formStatusMsg = document.getElementById('form-status-msg')
+if (contactForm) {
+  contactForm.addEventListener('submit', (e) => {
+    e.preventDefault()
+    if (formStatusMsg) {
+      formStatusMsg.textContent = 'Thank you! Himanshu Jain will get in touch within 24 hours.'
+      formStatusMsg.hidden = false
+    }
+    contactForm.reset()
   })
 }
 
