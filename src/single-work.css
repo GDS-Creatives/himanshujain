@@ -317,10 +317,39 @@
 }
 
 @media (max-width: 768px) {
+  .project-hero-section {
+    padding-top: 76px;
+    min-height: auto;
+  }
+  .project-hero-grid {
+    padding: 24px 20px;
+    gap: 28px;
+  }
+  .project-hero-left {
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 4/5;
+  }
+  .project-giant-title {
+    font-size: clamp(44px, 12vw, 68px);
+    margin-bottom: 20px;
+  }
   .project-hero-right {
-    padding: 40px 20px;
+    padding: 0;
+  }
+  .project-content-section {
+    padding: 72px 0;
+  }
+  .section-top-row {
+    flex-direction: column-reverse;
+    gap: 16px;
+    margin-bottom: 32px;
   }
   .project-metrics-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px 16px;
+  }
+  .next-proj-center-card {
+    width: 220px;
   }
 }

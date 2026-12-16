@@ -78,6 +78,7 @@ cards.forEach(c => {
 // Hero Entrance Timeline on Page Load
 const heroTl = gsap.timeline({ defaults: { ease: 'expo.out' } })
 
+const isMobHero = window.innerWidth < 768
 heroTl
   // 1. Giant Title breathe-in (if present)
   .to(heroTitle, { scale: 1, opacity: 1, duration: 0.85, ease: 'expo.out', delay: 0.15 }, 0)
@@ -91,9 +92,9 @@ heroTl
   // 4. Intro text fade in (legacy fallback if used)
   .to(heroIntro, { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out' }, 0.3)
   // 5. Cards rise one by one smoothly and fan into position
-  .to(card1, { y: 12, x: -28, rotation: -16, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.2)
-  .to(card2, { y: 16, x: 24, rotation: 6, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.32)
-  .to(card3, { y: -6, x: -14, rotation: -8, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.44)
+  .to(card1, { y: isMobHero ? 8 : 12, x: isMobHero ? -16 : -28, rotation: isMobHero ? -12 : -16, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.2)
+  .to(card2, { y: isMobHero ? 10 : 16, x: isMobHero ? 16 : 24, rotation: isMobHero ? 6 : 6, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.32)
+  .to(card3, { y: isMobHero ? -4 : -6, x: isMobHero ? -8 : -14, rotation: isMobHero ? -6 : -8, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.44)
   .to(card4, { y: 0, x: 0, rotation: 0, opacity: 1, duration: 1.1, ease: 'power4.out' }, 0.56)
   // 6. Dot accent pops in
   .to(heroDot, { scale: 1, opacity: 1, duration: 0.5, ease: 'back.out(1.7)' }, 0.75)
@@ -118,10 +119,22 @@ const scatterWords = document.querySelectorAll('.scatter-word')
 const manifestoDot = document.getElementById('manifesto-dot')
 
 if (scatterWords.length > 0) {
+  function getScatterOffset(word) {
+    const rawSx = parseFloat(word.getAttribute('data-sx')) || 500
+    const rawSy = parseFloat(word.getAttribute('data-sy')) || 0
+    const vw = window.innerWidth
+    if (vw < 768) {
+      return { x: (rawSx - 640) * 0.22, y: rawSy * 0.4 }
+    }
+    if (vw < 1024) {
+      return { x: (rawSx - 640) * 0.45, y: rawSy * 0.65 }
+    }
+    return { x: rawSx, y: rawSy }
+  }
+
   // Set initial straight scattered positions (NO rotation, clean & simple)
   scatterWords.forEach(word => {
-    const sx = parseFloat(word.getAttribute('data-sx')) || 500
-    const sy = parseFloat(word.getAttribute('data-sy')) || 0
+    const { x: sx, y: sy } = getScatterOffset(word)
     gsap.set(word, {
       x: sx,
       y: sy,
@@ -145,8 +158,7 @@ if (scatterWords.length > 0) {
       const p = Math.min(self.progress / 0.82, 1)
       
       scatterWords.forEach(word => {
-        const sx = parseFloat(word.getAttribute('data-sx')) || 500
-        const sy = parseFloat(word.getAttribute('data-sy')) || 0
+        const { x: sx, y: sy } = getScatterOffset(word)
         gsap.set(word, {
           x: gsap.utils.interpolate(sx, 0, p),
           y: gsap.utils.interpolate(sy, 0, p),
@@ -826,9 +838,28 @@ if (prevBtn && nextBtn) {
   })
 }
 
-// ——— 11. SMOOTH ANCHOR LINKS, CARD FAN REDIRECT, VIDEO TOGGLE & LEAD FORM ———
+// ——— 11. MOBILE MENU DRAWER, SMOOTH ANCHOR LINKS, VIDEO TOGGLE & LEAD FORM ———
+const mobileMenuBtn = document.getElementById('mobile-menu-btn')
+const mobileNavDrawer = document.getElementById('mobile-nav-drawer')
+function closeMobileMenu() {
+  if (!mobileMenuBtn || !mobileNavDrawer) return
+  mobileMenuBtn.setAttribute('aria-expanded', 'false')
+  mobileNavDrawer.classList.remove('is-open')
+  mobileNavDrawer.hidden = true
+}
+if (mobileMenuBtn && mobileNavDrawer) {
+  mobileMenuBtn.addEventListener('click', () => {
+    const isExpanded = mobileMenuBtn.getAttribute('aria-expanded') === 'true'
+    const nextState = !isExpanded
+    mobileMenuBtn.setAttribute('aria-expanded', String(nextState))
+    mobileNavDrawer.hidden = !nextState
+    mobileNavDrawer.classList.toggle('is-open', nextState)
+  })
+}
+
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', (e) => {
+    closeMobileMenu()
     const targetId = anchor.getAttribute('href')
     if (!targetId) return
     if (targetId === '#' || targetId === '#hero') {
@@ -842,6 +873,12 @@ document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
       lenis.scrollTo(targetEl, { offset: -64, duration: 1.2 })
     }
   })
+})
+
+let resizeTimer
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(() => ScrollTrigger.refresh(), 250)
 })
 
 const cardFanContainer = document.querySelector('.card-fan-container')
